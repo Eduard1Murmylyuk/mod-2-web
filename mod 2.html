@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Квиток 10 — Простий варіант</title>
+  <style>
+    body{font-family:Arial, sans-serif; background:#f2f4f7; padding:20px;}
+    h2{color:#333;}
+    button{padding:6px 10px; border:1px solid #555; background:#fff; cursor:pointer; margin:4px; border-radius:6px;}
+    button:hover{background:#e3e3e3;}
+    #field{margin-top:10px; padding:10px; background:white; border:1px solid #ccc; display:inline-block; border-radius:8px;}
+    .cell { width:40px; height:40px; border:1px solid #aaa; display:inline-block; }
+    .active { background:lightgreen; }
+    .blocked { background:#ddd; }
+  </style>
+</head>
+<body>
+<h2>Завдання 1 — Матриця N×N</h2>
+<button onclick="clearMatrix()">Очистити матрицю</button>
+<input id="n" type="number" value="5" min="2"> <button onclick="build()">Створити</button>
+<div id="field" style="margin-top:10px"></div>
+
+<div class="legend" style="margin-top:10px; font-size:14px;">
+  <div class="item" style="display:flex;align-items:center;gap:6px; margin-bottom:4px;">
+    <div class="dot active" style="width:16px;height:16px;background:lightgreen;border:1px solid #6abf6a;"></div> Активована комірка
+  </div>
+  <div class="item" style="display:flex;align-items:center;gap:6px;">
+    <div class="dot disabled" style="width:16px;height:16px;background:#ddd;border:1px solid #aaa;"></div> Заблокована (не можна активувати)
+  </div>
+</div>
+
+<h2>Завдання 2 — Перевірка паліндрому</h2>
+<input id="word" placeholder="Введіть слово">
+<button onclick="checkPal()">Перевірити</button>
+<p id="result"></p>
+
+<script>
+function build(){
+  let n = parseInt(document.getElementById('n').value);
+  let field = document.getElementById('field');
+  field.innerHTML = '';
+
+  for(let i=0;i<n;i++){
+    for(let j=0;j<n;j++){
+      let d = document.createElement('div');
+      d.className = 'cell';
+      d.dataset.r = i;
+      d.dataset.c = j;
+      d.onclick = function(){ activate(this); };
+      field.appendChild(d);
+    }
+    field.appendChild(document.createElement('br'));
+  }
+}
+
+function activate(cell){
+  if(cell.classList.contains('blocked')) return;
+  cell.classList.add('active');
+
+  let r = parseInt(cell.dataset.r);
+  let c = parseInt(cell.dataset.c);
+  let cells = document.querySelectorAll('.cell');
+
+  cells.forEach(el=>{
+    let rr = parseInt(el.dataset.r);
+    let cc = parseInt(el.dataset.c);
+    if(Math.abs(rr-r)<=1 && Math.abs(cc-c)<=1 && el!==cell){
+      el.classList.add('blocked');
+    }
+  });
+}
+
+function checkPal(){
+  let t = document.getElementById('word').value.toLowerCase();
+  let clean = '';
+  for(let i=0;i<t.length;i++){
+    if(t[i] !== ' ') clean += t[i];
+  }
+
+  let rev = '';
+  for(let i=clean.length-1;i>=0;i--){ rev += clean[i]; }
+
+  document.getElementById('result').textContent = (clean === rev && clean !== '') ? 
+    'Це паліндром' : 'Не паліндром';
+}
+function clearMatrix(){
+  let cells = document.querySelectorAll('.cell');
+  cells.forEach(c=>{
+    c.classList.remove('active');
+    c.classList.remove('blocked');
+  });
+}
+
+</script>
+</body>
+</html>
